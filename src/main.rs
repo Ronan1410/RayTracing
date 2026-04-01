@@ -1,7 +1,10 @@
 use image::ColorType;
+use palette::Srgb;
 use std::fs::File;
 use image::png::PNGEncoder;
 use std::env;
+use crate::ray::*;
+use palette::Pixel;
 
 fn write_image(filename: &str, pixels: &[u8], bounds: (usize, usize)) -> Result<(), std::io::Error>
 {
@@ -11,22 +14,32 @@ fn write_image(filename: &str, pixels: &[u8], bounds: (usize, usize)) -> Result<
     Ok(())
 }
 
-fn render(pixels: &mut[u8], bounds: (usize, usize))
+fn ray_color(ray: &Ray) -> Srgb
+{
+    let t: f32 = 0.5 * (ray.direction.unit_vector().y() as f32 + 1.0);
+    Srgb::new((1.0 - t) * 1.0 + t * 0.5, (1.0 - t) * 1.0 + t * 0.7, (1.0 - t) * 1.0 + t * 1.0)
+}
+
+fn render(pixels: &mut[u8], bounds: (usize, usize)) 
 {
     assert!(pixels.len() == bounds.0 * bounds.1 * 3);
 
-    for y in 0..bounds.1
+    for y in 0..bounds.1 
     {
         eprintln!("scanlines remaining {}", bounds.1 - y);
-        for x in 0..bounds.0
+
+        for x in 0..bounds.0 
         {
-            let r = (x as f32 / (bounds.0 as f32 - 1.0)) as f32;
-            let g = (y as f32 / (bounds.1 as f32 - 1.0)) as f32;
-            let b = 0.25;
+            let color = Srgb::new(
+                (x as f32 / (bounds.0 as f32 - 1.0)) as f32,
+                (y as f32 / (bounds.1 as f32 - 1.0)) as f32,
+                0.25
+            );
             let i = y * bounds.0 + x;
-            pixels[i * 3] = (r * 255.0) as u8;
-            pixels[i * 3 + 1] = (g * 255.0) as u8;
-            pixels[i * 3 + 2] = (b * 255.0) as u8;
+            let pixel: [u8; 3] = color.into_format().into_raw();
+            pixels[i * 3] = pixel[0];
+            pixels[i * 3 + 1] = pixel[1];
+            pixels[i * 3 + 2] = pixel[2];
         }
     }
 }
