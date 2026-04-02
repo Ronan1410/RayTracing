@@ -111,7 +111,7 @@ impl Mul<f64> for Point3D
         }
     }
 }
-impl Div for Point3D
+impl Div<Point3D> for Point3D
 {
     type Output = Point3D;
 
@@ -122,6 +122,21 @@ impl Div for Point3D
             x: self.x / other.x,
             y: self.y / other.y,
             z: self.z / other.z,
+        }
+    }
+}
+
+impl Div<f64> for Point3D
+{
+    type Output = Point3D;
+
+    fn div(self, other: f64) -> Point3D
+    {
+        Point3D
+        {
+            x: self.x / other,
+            y: self.y / other,
+            z: self.z / other,
         }
     }
 }
